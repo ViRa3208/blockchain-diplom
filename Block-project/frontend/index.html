@@ -1,0 +1,191 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 Diploma Registry System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> Diploma Registry System</h1>
+            <p class="subtitle">Blockchain-based diploma verification</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="issue"><i class="fas fa-file-certificate"></i> Выпустить диплом</button>
+            <button class="tab" data-tab="verify"><i class="fas fa-search"></i> Проверить диплом</button>
+            <button class="tab" data-tab="search"><i class="fas fa-id-card"></i> Поиск по ID</button>
+            <button class="tab" data-tab="system"><i class="fas fa-server"></i> Статус системы</button>
+        </nav>
+
+        <main class="content">
+            <!-- Вкладка 1: Выпуск диплома -->
+            <section id="issue-tab" class="tab-content active">
+                <h2><i class="fas fa-file-certificate"></i> Выпуск нового диплома</h2>
+                <p class="description">Зарегистрируйте диплом в блокчейне</p>
+
+                <form id="issueForm" class="form-card">
+                    <div class="form-group">
+                        <label for="studentId"><i class="fas fa-user-graduate"></i> ID студента</label>
+                        <input type="number" id="studentId" name="studentId" required
+                               placeholder="Введите ID студента" min="1">
+                        <small class="hint">Уникальный идентификатор студента</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ipfsHash"><i class="fas fa-link"></i> IPFS хэш документа</label>
+                        <input type="text" id="ipfsHash" name="ipfsHash" required
+                               placeholder="Например: QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco">
+                        <small class="hint">Хэш документа в IPFS сети</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="issueBtn">
+                            <i class="fas fa-paper-plane"></i> Выпустить диплом
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearIssueForm()">
+                            <i class="fas fa-broom"></i> Очистить
+                        </button>
+                    </div>
+                </form>
+
+                <div id="issueResult" class="result-container"></div>
+            </section>
+
+            <!-- Вкладка 2: Проверка диплома -->
+            <section id="verify-tab" class="tab-content">
+                <h2><i class="fas fa-search"></i> Проверка диплома</h2>
+                <p class="description">Проверьте существование диплома по ID</p>
+
+                <div class="form-card">
+                    <div class="form-group">
+                        <label for="verifyStudentId"><i class="fas fa-id-card"></i> ID студента</label>
+                        <div class="input-with-button">
+                            <input type="number" id="verifyStudentId"
+                                   placeholder="Введите ID для проверки" min="1">
+                            <button class="btn btn-primary" onclick="verifyDiploma()">
+                                <i class="fas fa-search"></i> Проверить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="verifyResult" class="result-container"></div>
+            </section>
+
+            <!-- Вкладка 3: Поиск по ID -->
+            <section id="search-tab" class="tab-content">
+                <h2><i class="fas fa-id-card"></i> Поиск диплома по ID</h2>
+                <p class="description">Полная информация о дипломе</p>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <h3><i class="fas fa-search"></i> Быстрый поиск</h3>
+                        <div class="form-group">
+                            <label for="searchId">ID студента</label>
+                            <div class="input-with-button">
+                                <input type="number" id="searchId" placeholder="Например: 1001">
+                                <button class="btn btn-primary" onclick="searchDiploma()">
+                                    <i class="fas fa-search"></i> Найти
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-list-check"></i> Массовая проверка</h3>
+                        <div class="form-group">
+                            <label for="batchIds">ID через запятую</label>
+                            <textarea id="batchIds" placeholder="1001, 1002, 1003" rows="4"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="batchVerify()">
+                            <i class="fas fa-check-double"></i> Проверить все
+                        </button>
+                    </div>
+                </div>
+
+                <div id="searchResult" class="result-container"></div>
+            </section>
+
+            <!-- Вкладка 4: Статус системы -->
+            <section id="system-tab" class="tab-content">
+                <h2><i class="fas fa-server"></i> Статус системы</h2>
+                <p class="description">Информация о подключении к блокчейну</p>
+
+                <div class="card">
+                    <div id="systemStatus">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Загрузка статуса системы...
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="refreshSystemStatus()">
+                            <i class="fas fa-sync-alt"></i> Обновить статус
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <h3><i class="fas fa-history"></i> Последние действия</h3>
+                        <div id="recentActions">
+                            <p class="empty-state">Здесь будут отображаться последние операции</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-external-link-alt"></i> Быстрые ссылки</h3>
+                        <ul class="links-list">
+                            <li>
+                                <a href="http://localhost:5000/api/health" target="_blank">
+                                    <i class="fas fa-heartbeat"></i> API Health Check
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://sepolia.etherscan.io" target="_blank">
+                                    <i class="fas fa-link"></i> Sepolia Etherscan
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://ipfs.io" target="_blank">
+                                    <i class="fas fa-globe"></i> IPFS Gateway
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="status-bar">
+            <div class="status">
+                <div class="status-indicator" id="statusIndicator"></div>
+                <span id="statusText">Проверка подключения...</span>
+            </div>
+            <div class="api-info">
+                <span id="blockInfo">API: http://localhost:5000</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно для деталей -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Детали диплома</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalContent">
+                <!-- Контент модального окна -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
